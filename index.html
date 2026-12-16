@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda do eletricista</title>
+<meta name="theme-color" content="#ffd200">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e3e3e3,#2c2c2c);--card:light-dark(#f5f5f3,#1b1b1b);--y:#ffd200;--acc:light-dark(#0047ff,#6f97ff);--red:light-dark(#c4001a,#ff6b7d);--ok:light-dark(#1d7a3a,#5fd48a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:850;line-height:1.05;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.small{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--y);color:#111;padding:calc(14px + env(safe-area-inset-top)) 0 22px}
+.top .bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:clamp(30px,8vw,46px)}
+.gear{background:#111;color:var(--y);min-width:44px;padding:0 12px}
+.top .sub{margin:6px 0 14px;font-weight:600}
+.next{display:flex;gap:14px;align-items:center;background:#111;color:var(--y);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.next b{font-size:30px;line-height:1;text-align:center;min-width:64px}
+.next b small{display:block;font-size:12px;font-weight:700}
+.next div{color:#fff}.next div span{color:var(--y);font-weight:700}
+.box{background:#fff;color:#111;border-radius:16px;padding:12px;box-shadow:0 2px 0 #111}
+.box textarea{border:0;min-height:120px;resize:vertical;padding:6px;background:#fff;color:#111}
+.box textarea::placeholder{color:#777}
+.mic{background:#111;color:var(--y);display:flex;gap:8px;align-items:center}
+.mic.on{background:#c4001a;color:#fff;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.7}}
+.go{background:var(--acc);color:#fff;flex:1}
+.ghost{background:transparent;border:1.5px solid currentColor}
+.hint{font-size:13px;color:#333;margin:8px 2px 0}
+
+.review,.cfg{padding:20px 0 4px}
+.review h2,.cfg h2{font-size:24px;margin-bottom:12px}
+.ed{border:2px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+label{font-size:13px;font-weight:700;display:grid;gap:4px}
+.mat{display:grid;gap:6px;align-items:center}
+.x{background:var(--card);padding:0;min-width:44px}
+.addm{background:var(--card);justify-self:start}
+.save{background:var(--ink);color:var(--bg);flex:1}
+.tipo{display:flex;gap:6px;flex-wrap:wrap}
+.tipo button{background:var(--card);flex:1}
+.tipo button[aria-pressed=true]{background:var(--y);color:#111}
+.cfg .card{gap:10px}
+.cfg ol{margin:0;padding-left:20px}.cfg li{margin-bottom:6px}
+.cfg a{color:var(--acc)}
+.okt{color:var(--ok);font-weight:700}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs button{flex:1 0 auto;background:transparent;border-radius:0;border-bottom:4px solid transparent;padding:0 10px;white-space:nowrap}
+.mat{grid-template-columns:64px 76px minmax(0,1fr) 44px;grid-template-areas:"n n n n" "q u p x";padding:8px 0;border-top:1px solid var(--line)}
+.mat [data-m=nome]{grid-area:n}.mat [data-m=qtd]{grid-area:q}.mat [data-m=un]{grid-area:u}.mat .pr{grid-area:p}.mat .x{grid-area:x}
+.mat.np{grid-template-areas:"n n n n" "q u . x"}
+.pr{position:relative}.pr input{padding-left:34px}.pr::before{content:"R$";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mute)}
+.pr.auto input{border-color:var(--ok)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:850;font-size:20px;padding-top:6px}
+.sp{color:var(--mute);font-weight:400;font-size:13px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 76px 104px;gap:6px;margin-bottom:8px}
+.addf .nm{grid-column:1/-1}
+.addf.p{grid-template-columns:96px minmax(0,1fr)}
+.addf button{grid-column:1/-1;background:var(--ink);color:var(--bg)}
+.lst{display:grid;gap:0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li .nm{font-weight:700}
+.li.ok .nm{text-decoration:line-through;color:var(--mute)}
+.chk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.chk input{width:26px;height:26px;min-height:0;justify-self:center;accent-color:var(--ok)}
+.chk.ok .nm{text-decoration:line-through;color:var(--mute)}
+.mini{background:transparent;border:1.5px solid var(--line);min-height:40px;padding:0 10px;font-size:14px}
+nav.tabs button[aria-selected=true]{border-color:var(--y)}
+nav.tabs em{font-style:normal;font-size:13px;color:var(--mute);margin-left:4px}
+main{padding:16px 0 60px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;display:grid;gap:8px}
+.ag{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
+.day{background:var(--y);color:#111;border-radius:10px;text-align:center;padding:8px 2px;font-weight:850;line-height:1;align-self:start}
+.day small{display:block;font-size:12px}.day big{display:block;font-size:26px;margin:2px 0}
+.ag.done .day{background:var(--line);color:var(--mute)}
+.ttl{font-weight:800;font-size:18px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button,.acts a{background:var(--bg);border:1.5px solid var(--line);font-size:14px;padding:0 12px;min-height:40px;border-radius:10px;display:inline-flex;align-items:center;color:inherit;text-decoration:none;font-weight:700}
+.acts .bell{background:var(--y);border-color:var(--y);color:#111}
+.acts .del.arm{background:var(--red);border-color:var(--red);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg)}
+.tag.soon{background:var(--red);color:#fff}
+.gok{font-size:13px;font-weight:700;color:var(--ok)}
+.st-pendente{color:var(--red)}.st-enviado{color:var(--acc)}.st-aprovado{color:var(--ok)}
+ul.it{margin:0;padding-left:18px}
+table{width:100%;border-collapse:collapse}
+td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
+h3{font-size:20px}
+.empty{color:var(--mute);padding:20px 0}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="bar"><h1>Meu dia de trabalho</h1><button class="gear" id="openCfg" aria-label="Configurações">⚙</button></div>
+  <p class="sub">Fale: serviço agendado, orçamento ou material usado.</p>
+  <div class="next"><b id="nextDay">—</b><div id="nextTxt">Nenhum serviço agendado ainda.</div></div>
+  <div class="box">
+   <textarea id="txt" placeholder="Ex.: Usei 10 metros de fio verde e 5 tomadas na obra da Rua das Flores. Fazer orçamento pro Carlos de 5 câmeras. Quarta-feira 8 horas serviço do Michael."></textarea>
+   <div class="row">
+    <button class="mic hide" id="mic" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></svg><span id="micTxt">Gravar</span></button>
+    <button class="go" id="go" type="button">Organizar</button>
+   </div>
+   <p class="hint" id="hint">Toque em Gravar, fale tudo de uma vez e depois em Organizar.</p>
+  </div>
+ </div>
+</header>
+
+<section class="cfg hide" id="cfg">
+ <div class="wrap">
+  <h2>Configurações</h2>
+  <div class="card">
+   <h3>1. Inteligência (Gemini, grátis)</h3>
+   <ol class="small">
+    <li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> com sua conta Google.</li>
+    <li>Toque em <b>Create API key</b> e copie a chave.</li>
+    <li>Cole aqui embaixo.</li>
+   </ol>
+   <label>Chave do Gemini<input id="kGem" autocomplete="off" placeholder="AIza…"></label>
+   <label>Modelo<input id="kModel" autocomplete="off"></label>
+   <div class="row"><button class="save" id="testGem" type="button">Salvar e testar</button></div>
+   <div id="gemSt" class="small"></div>
+  </div>
+  <div class="card">
+   <h3>2. Lembrete automático (Google Agenda)</h3>
+   <p class="small" style="margin:0">Com isso, todo serviço salvo vai sozinho para o seu Google Agenda com aviso 1 dia antes e 1 hora antes. O passo a passo para pegar o Client ID está no arquivo LEIAME.</p>
+   <label>Google Client ID<input id="kCid" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>
+   <div class="row"><button class="save" id="conGcal" type="button">Conectar Google Agenda</button></div>
+   <div id="gcSt" class="small"></div>
+  </div>
+  <div class="card">
+   <h3>3. Cópia de segurança</h3>
+   <p class="small" style="margin:0">Os dados ficam guardados neste celular. Faça uma cópia de vez em quando.</p>
+   <div class="row"><button class="ghost" id="exp" type="button">Baixar cópia</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:10px;font-size:16px;cursor:pointer">Restaurar cópia<input type="file" id="imp" accept=".json,application/json" class="hide"></label></div>
+  </div>
+  <div class="row"><button class="ghost" id="closeCfg" type="button">Fechar</button></div>
+ </div>
+</section>
+
+<section class="review hide" id="review">
+ <div class="wrap">
+  <h2 id="revTitle">Confira antes de salvar</h2>
+  <div id="eds"></div>
+  <div class="row"><button class="ghost" id="cancel" type="button">Cancelar</button><button class="save" id="saveAll" type="button">Salvar</button></div>
+ </div>
+</section>
+
+<nav class="tabs" role="tablist">
+ <div class="wrap">
+  <button role="tab" id="t-agenda" aria-selected="true">Agenda<em id="c-agenda"></em></button>
+  <button role="tab" id="t-orcamento" aria-selected="false">Orçamentos<em id="c-orcamento"></em></button>
+  <button role="tab" id="t-material" aria-selected="false">Material<em id="c-material"></em></button>
+  <button role="tab" id="t-compra" aria-selected="false">Comprar<em id="c-compra"></em></button>
+  <button role="tab" id="t-produto" aria-selected="false">Produtos<em id="c-produto"></em></button>
+ </div>
+</nav>
+<main class="wrap"><div id="list"></div></main>
+<datalist id="dlProd"></datalist>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DAB=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const loc=d=>`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const when=it=>{if(!it.data)return null;const[y,m,d]=it.data.split('-').map(Number);const[h,mi]=(it.hora||'08:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const LS='agenda-eletricista-v1',LC='agenda-eletricista-cfg';
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo';
+let items=[],cfg={model:'gemini-flash-latest'},tab='agenda',draft=[],editing=false;
+try{items=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){}
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(LC)||'{}'))}catch(e){}
+const LP='agenda-eletricista-produtos',LB='agenda-eletricista-compras';
+let produtos=[],compras=[];
+try{produtos=JSON.parse(localStorage.getItem(LP)||'[]')}catch(e){}
+try{compras=JSON.parse(localStorage.getItem(LB)||'[]')}catch(e){}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(items));localStorage.setItem(LP,JSON.stringify(produtos));localStorage.setItem(LB,JSON.stringify(compras))}catch(e){toast('Memória do celular cheia')}};
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{let s=String(v??'').trim();if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:null};
+const fmtP=n=>n==null||n===''?'':String(Math.round(+n*100)/100).replace('.',',');
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9,]+/g,' ').trim();
+/* acha o produto cadastrado mais parecido com o nome falado */
+function produtoDe(nome){
+ const n=norm(nome);if(!n)return null;
+ let p=produtos.find(x=>norm(x.nome)===n);if(p)return p;
+ const SIN={fio:'cabo',fios:'cabo',cabos:'cabo',disjuntores:'disjuntor',lampadas:'lampada',tomadas:'tomada',interruptores:'interruptor',cameras:'camera',eletroduto:'conduite',conduites:'conduite',mangueira:'conduite'};
+ const tks=s=>s.split(' ').filter(t=>t.length>1&&!['de','da','do','com','para','e'].includes(t)).map(t=>SIN[t]||t);
+ const tk=tks(n);if(!tk.length)return null;
+ let best=null,bs=0,bl=99;
+ for(const x of produtos){const pt=tks(norm(x.nome));if(!pt.length)continue;
+  const hit=tk.filter(t=>pt.some(q=>q===t||(t.length>3&&q.startsWith(t))||(q.length>3&&t.startsWith(q)))).length;
+  const sc=hit/tk.length;
+  if(sc>bs||(sc===bs&&pt.length<bl)){bs=sc;best=x;bl=pt.length}}
+ return bs>=0.99||(bs>=0.6&&tk.length>2)?best:null;
+}
+const precoDe=nome=>{const p=produtoDe(nome);return p?p.preco:null};
+const valorDe=m=>(m.preco!=null&&m.preco!=='')?+m.preco:precoDe(m.nome);
+const keepCfg=()=>{try{localStorage.setItem(LC,JSON.stringify(cfg))}catch(e){}};
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),ms||2800)}
+
+/* ---------- inteligência (Gemini) ---------- */
+function prompt(texto){const h=new Date();return `Você organiza anotações faladas de um eletricista brasileiro. Hoje é ${DIAS[h.getDay()]}, ${ymd(h)}, agora são ${pad(h.getHours())}:${pad(h.getMinutes())}.
+Separe o texto em itens. Tipos:
+- "agenda": serviço marcado com dia/hora. Converta dias da semana, "amanhã", "semana que vem" para data AAAA-MM-DD (a próxima ocorrência futura) e hora HH:MM (24h; "8 da noite" = 20:00). Sem hora dita: null.
+- "orcamento": orçamento a fazer para alguém; liste os itens pedidos em materiais.
+- "material": material usado ou a levantar numa obra/serviço.
+- "compra": produto que ele precisa comprar para ele mesmo (reposição, "preciso comprar", "acabou o…").
+Um mesmo texto pode ter vários itens de tipos diferentes.
+${produtos.length?`Produtos cadastrados (quando o material falado for um destes, use exatamente este nome e a unidade dele):\n${produtos.slice(0,300).map(p=>`- ${p.nome} (${p.un})`).join('\n')}\n`:''}Responda só JSON: {"itens":[{"tipo":"agenda|orcamento|material|compra","cliente":"nome ou vazio","obra":"local/obra ou vazio","data":"AAAA-MM-DD ou null","hora":"HH:MM ou null","descricao":"resumo curto","materiais":[{"qtd":número,"un":"m|un|rolo|cx|kit|pç","nome":"nome do material"}]}]}
+Nomes de pessoas com inicial maiúscula. Não invente nada que não foi dito.
+Texto: """${texto}"""`}
+async function gemini(texto){
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model||'gemini-flash-latest')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.gem},body:JSON.stringify({contents:[{parts:[{text:prompt(texto)}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}})});
+ const j=await r.json();
+ if(!r.ok)throw new Error(j?.error?.message||('Erro '+r.status));
+ const t=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+ return JSON.parse(t.replace(/^```json|```$/g,'').trim());
+}
+async function organizar(texto){
+ if(cfg.gem&&navigator.onLine){
+  try{const r=await gemini(texto);if(r&&Array.isArray(r.itens)&&r.itens.length)return r.itens}
+  catch(e){toast('IA não respondeu — usei a leitura simples',3500)}
+ }else if(!cfg.gem)toast('Sem chave do Gemini — usei a leitura simples (⚙ para configurar)',3500);
+ return simples(texto,new Date());
+}
+function simples(t,hoje){
+ const partes=t.split(/[.;\n]+|\btamb[eé]m\b/i).map(s=>s.trim()).filter(Boolean);
+ return partes.map(s=>{
+  const l=s.toLowerCase();
+  const tipo=/or[cç]amento|or[cç]ar/.test(l)?'orcamento':/comprar|compra |acabou|repor\b/.test(l)?'compra':/agend|marcad|servi[cç]o d|horas?\b|amanh|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|domingo/.test(l)?'agenda':'material';
+  const cm=s.match(/(?:servi[cç]o|or[cç]amento|obra|casa)\s+(?:d[oa]s?|de|para|pr[oa]|pra)\s+(?:o |a |seu |dona |sr\.? )?([A-Za-zÀ-ú]+)/i)||s.match(/(?:para|pra|pro)\s+(?:o |a )?([A-Za-zÀ-ú]+)/i);
+  const cliente=cm?cm[1][0].toUpperCase()+cm[1].slice(1):'';
+  let data=null,hora=null;
+  if(/amanh/.test(l)){const d=new Date(hoje);d.setDate(d.getDate()+1);data=ymd(d)}
+  else if(/\bhoje\b/.test(l))data=ymd(hoje);
+  else{const sa=l.normalize('NFD').replace(/\p{M}/gu,'');const i=DIAS.findIndex(d=>sa.includes(d.normalize('NFD').replace(/\p{M}/gu,'')));if(i>=0){const d=new Date(hoje);d.setDate(d.getDate()+((i-d.getDay()+7)%7||7));data=ymd(d)}
+   const dm=l.match(/(\d{1,2})\/(\d{1,2})/);if(dm){const y=hoje.getFullYear();const d=new Date(y,dm[2]-1,dm[1]);if(d<hoje)d.setFullYear(y+1);data=ymd(d)}}
+  const hm=l.match(/(\d{1,2})\s*(?:h|:|horas?)\s*(\d{2})?/);if(hm&&+hm[1]<24){let H=+hm[1];if(/tarde|noite/.test(l)&&H<12)H+=12;hora=pad(H)+':'+(hm[2]||'00')}
+  const materiais=[];
+  if(tipo!=='agenda'){const re=/(\d+(?:[.,]\d+)?)\s*(metros?|m\b|rolos?|caixas?|cx|unidades?|un|pe[cç]as?|kits?)?\s*(?:de\s+)?([a-zà-ú][a-zà-ú0-9 ]*?)(?=,|\se\s|\s\d|$)/gi;let m;
+   while((m=re.exec(s))){const u=(m[2]||'un').toLowerCase();materiais.push({qtd:parseFloat(m[1].replace(',','.')),un:/^m(etro|$)/.test(u)?'m':u.startsWith('rol')?'rolo':u.startsWith('c')?'cx':u.startsWith('k')?'kit':u.startsWith('p')?'pç':'un',nome:m[3].replace(/\b(na|no|da|do|para|pra|obra)\b.*$/i,'').trim()})}}
+  return{tipo,cliente,obra:'',data,hora,descricao:s,materiais};
+ });
+}
+
+/* ---------- Google Agenda (lembrete automático) ---------- */
+const SCOPE='https://www.googleapis.com/auth/calendar.events';
+let tok=null,tokExp=0,tc=null,pend=null;
+function initTC(){
+ if(!cfg.cid||!(window.google&&google.accounts&&google.accounts.oauth2))return null;
+ tc=google.accounts.oauth2.initTokenClient({client_id:cfg.cid,scope:SCOPE,
+  callback:r=>{const f=pend;pend=null;if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+((+r.expires_in||3600)-60)*1000;if(!cfg.gcal){cfg.gcal=1;keepCfg();cfgStatus()}f&&f()}else toast('O Google não autorizou')},
+  error_callback:()=>{pend=null;toast('Login do Google cancelado')}});
+ return tc;
+}
+/* chamar SEMPRE direto do toque do usuário */
+function comToken(fn){
+ if(tok&&Date.now()<tokExp){fn();return true}
+ if(!tc&&!initTC()){return false}
+ pend=fn;try{tc.requestAccessToken({prompt:cfg.gcal?'':'consent'})}catch(e){pend=null;return false}
+ return true;
+}
+async function gapi(method,url,body){
+ const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events'+url,{method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(r.status===401){tok=null;throw new Error('auth')}
+ if(!r.ok&&!(method==='DELETE'&&(r.status===404||r.status===410)))throw new Error('http'+r.status);
+ return method==='DELETE'?null:r.json();
+}
+function evento(it){
+ const s=when(it),e=new Date(s.getTime()+3600e3),tit='Serviço'+(it.cliente?' – '+it.cliente:'');
+ return{summary:tit,description:(it.descricao||'')+'\n\n(Criado pela Agenda do eletricista)',location:it.obra||'',
+  start:{dateTime:loc(s),timeZone:TZ},end:{dateTime:loc(e),timeZone:TZ},
+  reminders:{useDefault:false,overrides:[{method:'popup',minutes:1440},{method:'popup',minutes:60}]}};
+}
+async function sincronizar(lista){
+ let ok=0,falha=0;
+ for(const it of lista){
+  try{
+   if(!when(it)){continue}
+   let r=null;
+   if(it.gid){try{r=await gapi('PATCH','/'+encodeURIComponent(it.gid),evento(it))}catch(e){if(e.message==='http404'||e.message==='http410')r=null;else throw e}}
+   if(!r)r=await gapi('POST','',evento(it));
+   const x=items.find(i=>i.id===it.id);if(x){x.gid=r.id;x.gpend=0}ok++;
+  }catch(e){const x=items.find(i=>i.id===it.id);if(x)x.gpend=1;falha++}
+ }
+ keep();render();
+ if(ok&&!falha)toast(ok>1?`${ok} serviços no Google Agenda com aviso 1 dia antes ✓`:'No Google Agenda com aviso 1 dia antes ✓',3500);
+ else if(falha)toast('Não consegui pôr no Google Agenda. Toque em "Pôr na agenda" de novo.',4000);
+}
+function pendentesAgenda(){return items.filter(x=>x.tipo==='agenda'&&!x.feito&&x.gpend&&when(x)&&when(x)>new Date())}
+
+/* ---------- .ics (reserva, se não houver Google Agenda) ---------- */
+function ics(it){
+ const s=when(it),e=new Date(s.getTime()+3600e3),f=d=>loc(d).replace(/[-:]/g,'');
+ const n=new Date(),st=`${n.getUTCFullYear()}${pad(n.getUTCMonth()+1)}${pad(n.getUTCDate())}T${pad(n.getUTCHours())}${pad(n.getUTCMinutes())}00Z`;
+ const cl=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),tit='Serviço'+(it.cliente?' – '+it.cliente:'');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda do eletricista//PT','BEGIN:VEVENT',`UID:${it.id}@agenda-eletricista`,`DTSTAMP:${st}`,`DTSTART:${f(s)}`,`DTEND:${f(e)}`,`SUMMARY:${cl(tit)}`,`DESCRIPTION:${cl(it.descricao||'')}`,it.obra?`LOCATION:${cl(it.obra)}`:'','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY',`DESCRIPTION:${cl('Amanhã: '+tit)}`,'END:VALARM','BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY',`DESCRIPTION:${cl('Em 1 hora: '+tit)}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+}
+function baixar(nome,conteudo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---------- conferência ---------- */
+const TIPOS=[['agenda','Agenda'],['orcamento','Orçamento'],['material','Material'],['compra','Comprar']];
+function matHTML(m,j,tipo){
+ const sp=tipo==='compra';const auto=!m.pman&&m.preco!=null&&m.preco!=='';
+ return `<div class="mat${sp?' np':''}" data-j="${j}"><input data-m="nome" value="${esc(m.nome)}" aria-label="Material" placeholder="Material" list="dlProd"><input inputmode="decimal" data-m="qtd" value="${esc(fmtP(m.qtd))}" aria-label="Quantidade"><select data-m="un" aria-label="Unidade">${['un','m','rolo','cx','kit','pç'].map(u=>`<option${u===m.un?' selected':''}>${u}</option>`).join('')}</select>${sp?'':`<span class="pr${auto?' auto':''}"><input inputmode="decimal" data-m="preco" value="${esc(fmtP(m.preco))}" placeholder="preço un." aria-label="Preço unitário"></span>`}<button type="button" class="x" data-rm="${j}" aria-label="Remover">✕</button></div>`;
+}
+function autoPreco(m){if(m.pman)return;const p=produtoDe(m.nome);m.preco=p?p.preco:null;if(p&&p.un&&!m.unman)m.un=p.un}
+function edHTML(it,i){
+ return `<div class="ed" data-i="${i}">
+ <div class="tipo">${TIPOS.map(([k,n])=>`<button type="button" data-tipo="${k}" aria-pressed="${it.tipo===k}">${n}</button>`).join('')}</div>
+ <div class="g2"><label>Cliente<input data-f="cliente" value="${esc(it.cliente)}" placeholder="Nome"></label>
+ <label>Obra / local<input data-f="obra" value="${esc(it.obra)}" placeholder="Endereço ou obra"></label></div>
+ ${it.tipo==='agenda'?`<div class="g2"><label>Dia<input type="date" data-f="data" value="${esc(it.data||'')}"></label><label>Hora<input type="time" data-f="hora" value="${esc(it.hora||'')}"></label></div>`:''}
+ <label>Descrição<textarea data-f="descricao" rows="2">${esc(it.descricao)}</textarea></label>
+ ${it.tipo!=='agenda'?`<div class="small">${it.tipo==='orcamento'?'Itens do orçamento':it.tipo==='compra'?'Produtos para comprar':'Material usado'}${it.tipo!=='compra'?' — preço em verde veio do cadastro':''}</div>${(it.materiais||[]).map((m,j)=>matHTML(m,j,it.tipo)).join('')}<button type="button" class="addm" data-add>+ item</button>${it.tipo!=='compra'?`<div class="tot" data-tot><span>Total</span><span>${esc(totalTxt(it.materiais))}</span></div>`:''}`:''}
+ ${draft.length>1?`<button type="button" class="ghost" data-drop style="justify-self:start">Descartar este</button>`:''}
+ </div>`;
+}
+function showReview(){
+ $('#eds').innerHTML=draft.map(edHTML).join('');
+ $('#review').classList.remove('hide');
+ $('#revTitle').textContent=editing?'Editar':'Confira antes de salvar';
+ $('#saveAll').textContent=editing?'Salvar alterações':draft.length>1?`Salvar os ${draft.length}`:'Salvar';
+ $('#review').scrollIntoView({behavior:'smooth'});
+}
+$('#eds').addEventListener('input',e=>{
+ const ed=e.target.closest('.ed');if(!ed)return;const it=draft[+ed.dataset.i];
+ if(e.target.dataset.f)it[e.target.dataset.f]=e.target.value;
+ const k=e.target.dataset.m;
+ if(k){const row=e.target.closest('.mat'),m=it.materiais[+row.dataset.j];
+  if(k==='qtd')m.qtd=num(e.target.value)??0;
+  else if(k==='preco'){m.preco=num(e.target.value);m.pman=e.target.value.trim()!=='';row.querySelector('.pr')?.classList.remove('auto')}
+  else if(k==='un'){m.un=e.target.value;m.unman=1}
+  else if(k==='nome'){m.nome=e.target.value;autoPreco(m);const pi=row.querySelector('[data-m=preco]');if(pi&&!m.pman){pi.value=fmtP(m.preco);pi.parentNode.classList.toggle('auto',m.preco!=null)}const us=row.querySelector('[data-m=un]');if(us)us.value=m.un}
+  const tt=ed.querySelector('[data-tot] span:last-child');if(tt)tt.textContent=totalTxt(it.materiais);
+ }
+});
+function totalTxt(l){let t=0,sem=0;(l||[]).forEach(m=>{if(!m.nome)return;const p=valorDe(m);if(p==null)sem++;else t+=p*(+m.qtd||0)});return brl(t)+(sem?` (${sem} sem preço)`:'')}
+$('#eds').addEventListener('click',e=>{
+ const ed=e.target.closest('.ed'),b=e.target.closest('button');if(!ed||!b)return;const i=+ed.dataset.i,it=draft[i];
+ if(b.dataset.tipo){it.tipo=b.dataset.tipo;it.materiais=it.materiais||[];showReview()}
+ else if(b.dataset.rm!=null){it.materiais.splice(+b.dataset.rm,1);showReview()}
+ else if(b.hasAttribute('data-add')){it.materiais.push({qtd:1,un:'un',nome:''});showReview()}
+ else if(b.hasAttribute('data-drop')){draft.splice(i,1);showReview()}
+});
+$('#cancel').onclick=()=>{draft=[];editing=false;$('#review').classList.add('hide')};
+$('#saveAll').onclick=()=>{
+ const agora=Date.now(),paraAgenda=[];
+ for(const d of draft)if(d.tipo==='agenda'&&!d.data){toast('Coloque o dia do serviço');return}
+ let nc=0;
+ draft.forEach(d=>{
+  if(d.tipo==='compra'){
+   (d.materiais||[]).filter(m=>m.nome).forEach(m=>{compras.push({id:uid(),nome:m.nome.trim(),qtd:+m.qtd||1,un:m.un||'un',feito:false,criado:agora});nc++});
+   if(d.id){const x=items.find(i=>i.id===d.id);if(x&&x.gid)apagarEvento(x.gid);items=items.filter(i=>i.id!==d.id)}
+   return;
+  }
+  const it={id:d.id||uid(),tipo:d.tipo,cliente:(d.cliente||'').trim(),obra:(d.obra||'').trim(),data:d.tipo==='agenda'?d.data||null:null,hora:d.tipo==='agenda'?d.hora||null:null,descricao:(d.descricao||'').trim(),materiais:d.tipo==='agenda'?[]:(d.materiais||[]).filter(m=>m.nome).map(m=>({qtd:+m.qtd||0,un:m.un||'un',nome:m.nome.trim(),preco:m.preco!=null&&m.preco!==''?+m.preco:precoDe(m.nome)})),status:d.status||(d.tipo==='orcamento'?'pendente':''),feito:!!d.feito,criado:d.criado||agora,gid:d.gid||null,gpend:0};
+  if(it.tipo==='agenda'&&!it.feito&&when(it)>new Date()){it.gpend=1;paraAgenda.push(it)}
+  else if(d.gid&&it.tipo!=='agenda'){apagarEvento(d.gid);it.gid=null}
+  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);
+ });
+ keep();
+ const n=draft.length,t=draft[0].tipo,ed=editing;draft=[];editing=false;
+ $('#review').classList.add('hide');if(!ed)$('#txt').value='';
+ setTab(t);
+ if(paraAgenda.length){
+  if(cfg.cid&&comToken(()=>sincronizar(paraAgenda)))return;
+  toast('Salvo. Configure o Google Agenda (⚙) para o lembrete automático.',3500);return;
+ }
+ toast(nc&&n===1&&t==='compra'?`${nc} na lista de compras`:n>1?`${n} registros salvos`:'Salvo');
+};
+function apagarEvento(gid){if(!gid||!cfg.cid)return;comToken(()=>gapi('DELETE','/'+encodeURIComponent(gid)).catch(()=>{}))}
+
+$('#go').onclick=async()=>{
+ const t=$('#txt').value.trim();if(!t){$('#txt').focus();toast('Fale ou escreva algo primeiro');return}
+ pararMic();
+ const b=$('#go');b.disabled=true;b.textContent='Organizando…';
+ try{const r=await organizar(t);draft=r.map(x=>({tipo:['agenda','orcamento','material','compra'].includes(x.tipo)?x.tipo:'material',cliente:x.cliente||'',obra:x.obra||'',data:x.data||null,hora:x.hora||null,descricao:x.descricao||'',materiais:(x.materiais||[]).map(m=>{const o={qtd:+m.qtd||1,un:m.un||'un',nome:m.nome||'',preco:null};const p=produtoDe(o.nome);if(p){o.preco=p.preco;o.nome=p.nome;if(p.un)o.un=p.un}return o})}));editing=false;showReview()}
+ finally{b.disabled=false;b.textContent='Organizar'}
+};
+
+/* ---------- telas ---------- */
+const fmtQ=q=>String(Math.round(q*100)/100).replace('.',',');
+function rel(d){const h=(d-Date.now())/36e5;if(h<0)return'';if(h<1)return'em menos de 1 h';if(h<24)return`em ${Math.round(h)} h`;const dd=Math.round(h/24);return dd===1?'amanhã':`em ${dd} dias`}
+function vAgenda(){
+ const ag=items.filter(x=>x.tipo==='agenda');
+ const fut=ag.filter(x=>!x.feito&&(!when(x)||when(x)>=new Date(Date.now()-3*36e5))).sort((a,b)=>(when(a)||Infinity)-(when(b)||Infinity));
+ const pas=ag.filter(x=>!fut.includes(x)).sort((a,b)=>(when(b)||0)-(when(a)||0));
+ const pend=pendentesAgenda();
+ const card=x=>{const d=when(x),soon=d&&!x.feito&&d-Date.now()<864e5&&d>Date.now(),fut=d&&!x.feito&&d>new Date();
+  return`<div class="card ag${x.feito?' done':''}"><div class="day">${d?`<small>${DAB[d.getDay()]}</small><big>${d.getDate()}</big><small>${esc(x.hora||'')}</small>`:'<small>sem</small><big>?</big><small>data</small>'}</div>
+  <div style="display:grid;gap:6px"><div class="ttl">${esc(x.cliente||'Serviço')}</div>${x.obra?`<div class="small">${esc(x.obra)}</div>`:''}<div>${esc(x.descricao)}</div>
+  ${fut?`<div class="row"><span class="tag${soon?' soon':''}">${soon?'⏰ ':''}${esc(rel(d))}</span>${x.gid&&!x.gpend?'<span class="gok">✓ Lembrete no Google Agenda</span>':''}</div>`:''}
+  <div class="acts">${fut&&(!x.gid||x.gpend)?(cfg.cid?`<button class="bell" data-sync="${x.id}">Pôr na agenda</button>`:`<button class="bell" data-ics="${x.id}">Lembrete (.ics)</button>`):''}<button data-feito="${x.id}">${x.feito?'Reabrir':'Concluído'}</button><button data-edit="${x.id}">Editar</button><button class="del" data-del="${x.id}">Apagar</button></div></div></div>`};
+ return(pend.length>1&&cfg.cid?`<div class="acts" style="margin-bottom:10px"><button class="bell" data-syncall>Pôr ${pend.length} serviços na agenda</button></div>`:'')
+ +(fut.length?fut.map(card).join(''):'<p class="empty">Nenhum serviço marcado. Ex.: “Quarta-feira 8 horas serviço do Michael”.</p>')
+ +(pas.length?`<details><summary>Concluídos e passados (${pas.length})</summary>${pas.map(card).join('')}</details>`:'');
+}
+const ORD={pendente:0,enviado:1,aprovado:2};
+function vOrc(){
+ const o=items.filter(x=>x.tipo==='orcamento').sort((a,b)=>(ORD[a.status]??0)-(ORD[b.status]??0)||b.criado-a.criado);
+ if(!o.length)return'<p class="empty">Nenhum orçamento. Ex.: “Orçamento pro Carlos de 5 câmeras e 1 DVR”.</p>';
+ return o.map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><div class="ttl">${esc(x.cliente||'Cliente')}</div><span class="tag st-${esc(x.status)}">${esc(x.status)}</span></div>
+ ${x.obra?`<div class="small">${esc(x.obra)}</div>`:''}${x.descricao?`<div>${esc(x.descricao)}</div>`:''}
+ ${x.materiais.length?`<table><tbody>${x.materiais.map(linhaPreco).join('')}</tbody></table><div class="tot"><span>Total</span><span>${esc(totalTxt(x.materiais))}</span></div>`:''}
+ <div class="small">Anotado em ${new Date(x.criado).toLocaleDateString('pt-BR')}</div>
+ <div class="acts"><button data-st="${x.id}">Marcar ${x.status==='pendente'?'enviado':x.status==='enviado'?'aprovado':'pendente'}</button><button data-copy="${x.id}">Copiar</button><button data-edit="${x.id}">Editar</button><button class="del" data-del="${x.id}">Apagar</button></div></div>`).join('');
+}
+function linhaPreco(m){const p=valorDe(m);return`<tr><td class="n">${fmtQ(m.qtd)} ${esc(m.un)}</td><td>${esc(m.nome)}${p!=null?`<div class="sp">${brl(p)} / ${esc(m.un)}</div>`:'<div class="sp">sem preço</div>'}</td><td class="n">${p!=null?brl(p*(+m.qtd||0)):'—'}</td></tr>`}
+function txtLista(titulo,l){const t=totalTxt(l);return `${titulo}\n`+l.map(m=>{const p=valorDe(m);return`• ${fmtQ(m.qtd)} ${m.un} ${m.nome}${p!=null?` — ${brl(p*(+m.qtd||0))}`:''}`}).join('\n')+`\nTotal: ${t}`}
+function grupos(){const g={};items.filter(x=>x.tipo==='material').forEach(x=>{const k=x.obra||x.cliente||'Sem obra definida';(g[k]=g[k]||[]).push(x)});return g}
+/* soma por produto; o valor usa o preço gravado em cada anotação */
+function totais(l){const t={};l.forEach(x=>x.materiais.forEach(m=>{const k=norm(m.nome)+'|'+m.un;t[k]=t[k]||{nome:m.nome.trim(),un:m.un,qtd:0,val:0,sem:0};const q=+m.qtd||0,p=valorDe(m);t[k].qtd+=q;if(p==null)t[k].sem=1;else t[k].val+=p*q}));
+ return Object.values(t).map(r=>({...r,preco:r.sem?null:(r.qtd?r.val/r.qtd:null)})).sort((a,b)=>a.nome.localeCompare(b.nome))}
+function vMat(){
+ const g=grupos(),ks=Object.keys(g).sort((a,b)=>Math.max(...g[b].map(x=>x.criado))-Math.max(...g[a].map(x=>x.criado)));
+ if(!ks.length)return'<p class="empty">Nada anotado. Ex.: “Usei 10 metros de fio verde e 5 tomadas na obra da Rua das Flores”.</p>';
+ return ks.map(k=>`<div class="card"><h3>${esc(k)}</h3>
+ ${(()=>{const t=totais(g[k]);return`<table><tbody>${t.map(m=>`<tr><td class="n">${fmtQ(m.qtd)} ${esc(m.un)}</td><td>${esc(m.nome)}${m.preco!=null?`<div class="sp">${brl(m.preco)} / ${esc(m.un)}</div>`:'<div class="sp">sem preço</div>'}</td><td class="n">${m.sem?'—':brl(m.val)}</td></tr>`).join('')}</tbody></table><div class="tot"><span>Total da obra</span><span>${brl(t.reduce((s,m)=>s+m.val,0))}${t.some(m=>m.sem)?' <span class="sp">+ itens sem preço</span>':''}</span></div>`})()}
+ <div class="acts"><button data-copym="${esc(k)}">Copiar lista</button></div>
+ <details><summary>Anotações (${g[k].length})</summary>${g[k].sort((a,b)=>b.criado-a.criado).map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="small">${new Date(x.criado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</div><div>${x.materiais.map(m=>fmtQ(m.qtd)+' '+esc(m.un)+' '+esc(m.nome)).join(' · ')}</div><div class="acts" style="margin-top:6px"><button data-edit="${x.id}">Editar</button><button class="del" data-del="${x.id}">Apagar</button></div></div>`).join('')}</details></div>`).join('');
+}
+function proximo(){
+ const n=items.filter(x=>x.tipo==='agenda'&&!x.feito&&when(x)&&when(x)>new Date()).sort((a,b)=>when(a)-when(b))[0];
+ if(!n){$('#nextDay').textContent='—';$('#nextTxt').textContent='Nenhum serviço agendado ainda.';return}
+ const d=when(n);$('#nextDay').innerHTML=`<small>${DAB[d.getDay()]}</small>${d.getDate()}<small>${esc(n.hora||'')}</small>`;
+ $('#nextTxt').innerHTML=`<span>Próximo serviço ${esc(rel(d))}</span><br>${esc(n.cliente||'Serviço')}${n.descricao?' — '+esc(n.descricao):''}`;
+}
+const UN=['un','m','rolo','cx','kit','pç'];
+const unSel=(id,v)=>`<select id="${id}" aria-label="Unidade">${UN.map(u=>`<option${u===v?' selected':''}>${u}</option>`).join('')}</select>`;
+function vCompra(){
+ const ab=compras.filter(x=>!x.feito),ok=compras.filter(x=>x.feito);
+ let est=0,sem=0;ab.forEach(x=>{const p=precoDe(x.nome);if(p==null)sem++;else est+=p*x.qtd});
+ const li=x=>{const p=precoDe(x.nome);return`<div class="chk${x.feito?' ok':''}"><input type="checkbox" data-cb="${x.id}"${x.feito?' checked':''} aria-label="Comprado"><div><div class="nm">${fmtQ(x.qtd)} ${esc(x.un)} · ${esc(x.nome)}</div>${p!=null?`<div class="sp">${brl(p)} / ${esc(x.un)} ≈ ${brl(p*x.qtd)}</div>`:''}</div><button class="mini" data-cdel="${x.id}" aria-label="Remover">✕</button></div>`};
+ return`<div class="card"><h3>Adicionar à lista</h3>
+ <div class="addf"><input class="nm" id="cNome" placeholder="Produto" list="dlProd" autocomplete="off"><input id="cQtd" inputmode="decimal" value="1" aria-label="Quantidade">${unSel('cUn','un')}<button type="button" id="cAdd">Adicionar</button></div>
+ <p class="small" style="margin:0">Também dá para falar lá em cima: “preciso comprar 2 rolos de fio 2,5”.</p></div>
+ ${ab.length?`<div class="card"><div class="lst">${ab.map(li).join('')}</div><div class="tot"><span>Estimativa</span><span>${brl(est)}${sem?` <span class="sp">+ ${sem} sem preço</span>`:''}</span></div><div class="acts"><button data-ccopy>Copiar lista</button></div></div>`:'<p class="empty">Nada para comprar.</p>'}
+ ${ok.length?`<details><summary>Já comprados (${ok.length})</summary><div class="card"><div class="lst">${ok.map(li).join('')}</div><div class="acts"><button class="del" data-cclear>Limpar comprados</button></div></div></details>`:''}`;
+}
+let pBusca='',pEdit=null;
+function vProduto(){
+ const e=pEdit?produtos.find(p=>p.id===pEdit):null;
+ const q=norm(pBusca),l=produtos.filter(p=>!q||norm(p.nome).includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ return`<div class="card"><h3>${e?'Editar produto':'Cadastrar produto'}</h3>
+ <div class="addf p"><input class="nm" id="pNome" placeholder="Nome (ex.: Cabo flexível 2,5mm verde)" value="${esc(e?.nome||'')}" autocomplete="off">${unSel('pUn',e?.un||'un')}<span class="pr"><input id="pPreco" inputmode="decimal" placeholder="preço" value="${esc(fmtP(e?.preco))}" aria-label="Preço"></span><button type="button" id="pSave">${e?'Salvar alterações':'Cadastrar'}</button></div>
+ ${e?'<button type="button" class="ghost" id="pCancel">Cancelar edição</button>':''}</div>
+ ${produtos.length>6?`<input id="pBusca" placeholder="Buscar produto" value="${esc(pBusca)}" style="margin-bottom:10px" autocomplete="off">`:''}
+ ${l.length?`<div class="card"><div class="lst">${l.map(p=>`<div class="li"><div><div class="nm">${esc(p.nome)}</div><div class="sp">${brl(p.preco)} / ${esc(p.un)}</div></div><div class="acts"><button data-pedit="${p.id}">Editar</button><button class="del" data-pdel="${p.id}">Apagar</button></div></div>`).join('')}</div></div>`:`<p class="empty">${produtos.length?'Nenhum produto com esse nome.':'Cadastre os produtos que você mais usa. O preço aparece sozinho no material da obra e nos orçamentos.'}</p>`}`;
+}
+function dlProd(){const d=$('#dlProd');if(d)d.innerHTML=produtos.map(p=>`<option value="${esc(p.nome)}">`).join('')}
+const TABS=['agenda','orcamento','material','compra','produto'];
+function render(){
+ ['agenda','orcamento','material'].forEach(k=>{const c=items.filter(x=>x.tipo===k&&!(k==='agenda'&&x.feito)).length;$('#c-'+k).textContent=c||''});
+ $('#c-compra').textContent=compras.filter(x=>!x.feito).length||'';$('#c-produto').textContent=produtos.length||'';
+ $('#list').innerHTML=tab==='agenda'?vAgenda():tab==='orcamento'?vOrc():tab==='material'?vMat():tab==='compra'?vCompra():vProduto();
+ dlProd();proximo();
+}
+function setTab(t){tab=TABS.includes(t)?t:'agenda';TABS.forEach(k=>$('#t-'+k).setAttribute('aria-selected',k===tab));render()}
+TABS.forEach(k=>$('#t-'+k).onclick=()=>{setTab(k);$('#t-'+k).scrollIntoView({inline:'nearest',block:'nearest'})});
+$('#list').addEventListener('input',e=>{if(e.target.id==='cNome'){const p=produtos.find(x=>norm(x.nome)===norm(e.target.value));if(p&&$('#cUn'))$('#cUn').value=p.un}if(e.target.id==='pBusca'){pBusca=e.target.value;const pos=e.target.selectionStart;render();const b=$('#pBusca');if(b){b.focus();b.setSelectionRange(pos,pos)}}});
+$('#list').addEventListener('change',e=>{const id=e.target.dataset.cb;if(id){const x=compras.find(c=>c.id===id);if(x){x.feito=e.target.checked;keep();setTimeout(render,250)}}});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='cNome'||e.target.id==='cQtd'))$('#cAdd')?.click();if(e.key==='Enter'&&(e.target.id==='pNome'||e.target.id==='pPreco'))$('#pSave')?.click()});
+
+async function copiar(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado — cole no WhatsApp')}catch(e){toast('Não deu para copiar')}}
+$('#list').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const f=id=>items.find(x=>x.id===id);
+ if(b.dataset.del){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Apagar'},3000);return}
+  const x=f(b.dataset.del);items=items.filter(i=>i.id!==x.id);keep();render();if(x.gid)apagarEvento(x.gid);toast('Apagado')}
+ else if(b.dataset.edit){draft=[JSON.parse(JSON.stringify(f(b.dataset.edit)))];editing=true;showReview()}
+ else if(b.dataset.feito){const x=f(b.dataset.feito);x.feito=!x.feito;keep();render()}
+ else if(b.dataset.st){const x=f(b.dataset.st);x.status=x.status==='pendente'?'enviado':x.status==='enviado'?'aprovado':'pendente';keep();render()}
+ else if(b.dataset.copy){const x=f(b.dataset.copy);copiar(txtLista(`Orçamento – ${x.cliente||''}${x.obra?'\n'+x.obra:''}${x.descricao?'\n'+x.descricao:''}`,x.materiais))}
+ else if(b.dataset.copym){const k=b.dataset.copym;copiar(txtLista(`Material – ${k}`,totais(grupos()[k])))}
+ else if(b.id==='cAdd'){const nome=$('#cNome').value.trim();if(!nome){$('#cNome').focus();return}compras.push({id:uid(),nome,qtd:num($('#cQtd').value)||1,un:$('#cUn').value,feito:false,criado:Date.now()});keep();render();$('#cNome')?.focus()}
+ else if(b.dataset.cdel){compras=compras.filter(c=>c.id!==b.dataset.cdel);keep();render()}
+ else if(b.hasAttribute('data-ccopy')){copiar('Comprar:\n'+compras.filter(c=>!c.feito).map(c=>`• ${fmtQ(c.qtd)} ${c.un} ${c.nome}`).join('\n'))}
+ else if(b.hasAttribute('data-cclear')){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Limpar comprados'},3000);return}compras=compras.filter(c=>!c.feito);keep();render()}
+ else if(b.id==='pSave'){
+  const nome=$('#pNome').value.trim(),preco=num($('#pPreco').value),un=$('#pUn').value;
+  if(!nome){$('#pNome').focus();toast('Digite o nome do produto');return}
+  if(preco==null){$('#pPreco').focus();toast('Digite o preço');return}
+  const dup=produtos.find(p=>norm(p.nome)===norm(nome)&&p.id!==pEdit);
+  if(dup&&!pEdit){dup.preco=preco;dup.un=un;toast('Preço atualizado')}
+  else if(pEdit){const p=produtos.find(x=>x.id===pEdit);if(p){p.nome=nome;p.un=un;p.preco=preco}toast('Produto salvo')}
+  else{produtos.push({id:uid(),nome,un,preco});toast('Produto cadastrado')}
+  pEdit=null;keep();render();$('#pNome')?.focus();
+ }
+ else if(b.id==='pCancel'){pEdit=null;render()}
+ else if(b.dataset.pedit){pEdit=b.dataset.pedit;render();$('#list').scrollIntoView({behavior:'smooth'})}
+ else if(b.dataset.pdel){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Apagar'},3000);return}produtos=produtos.filter(p=>p.id!==b.dataset.pdel);keep();render();toast('Produto apagado')}
+ else if(b.dataset.sync){const x=f(b.dataset.sync);if(!comToken(()=>sincronizar([x])))toast('Google Agenda ainda carregando, tente de novo')}
+ else if(b.hasAttribute('data-syncall')){const l=pendentesAgenda();comToken(()=>sincronizar(l))}
+ else if(b.dataset.ics){const x=f(b.dataset.ics);baixar(`servico-${(x.cliente||'agenda').normalize('NFD').replace(/[^\w-]/g,'')}-${x.data}.ics`,ics(x),'text/calendar');toast('Abra o arquivo baixado para pôr no calendário',3500)}
+});
+
+/* ---------- microfone (Chrome) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ouvindo=false,base='';
+function pararMic(){if(rec&&ouvindo){ouvindo=false;try{rec.stop()}catch(e){}}}
+if(SR){
+ $('#mic').classList.remove('hide');
+ $('#mic').onclick=()=>{
+  if(ouvindo){pararMic();return}
+  rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;
+  base=$('#txt').value.trim()?$('#txt').value.trim()+' ':'';
+  rec.onresult=ev=>{let fin='',par='';for(let i=0;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else par+=r[0].transcript}$('#txt').value=(base+fin+par).replace(/\s+/g,' ')};
+  rec.onerror=ev=>{if(ev.error==='not-allowed')toast('Libere o microfone para este app nas configurações do Chrome',4000)};
+  rec.onend=()=>{if(ouvindo){base=$('#txt').value.trim()+' ';try{rec.start();return}catch(e){}}ouvindo=false;$('#mic').classList.remove('on');$('#micTxt').textContent='Gravar'};
+  try{rec.start();ouvindo=true;$('#mic').classList.add('on');$('#micTxt').textContent='Parar'}catch(e){toast('Microfone indisponível')}
+ };
+}else $('#hint').textContent='Use o microfone do teclado para falar.';
+
+/* ---------- configurações ---------- */
+function cfgStatus(){
+ $('#gemSt').innerHTML=cfg.gem?'<span class="okt">✓ Chave salva</span>':'Sem chave: o app usa uma leitura simples.';
+ $('#gcSt').innerHTML=cfg.gcal?'<span class="okt">✓ Google Agenda conectado — os lembretes são criados sozinhos</span>':cfg.cid?'Client ID salvo. Toque em Conectar.':'Não conectado: o app oferece um arquivo .ics para cada serviço.';
+}
+$('#openCfg').onclick=()=>{$('#kGem').value=cfg.gem||'';$('#kModel').value=cfg.model||'gemini-flash-latest';$('#kCid').value=cfg.cid||'';cfgStatus();$('#cfg').classList.remove('hide');$('#cfg').scrollIntoView({behavior:'smooth'})};
+$('#closeCfg').onclick=()=>$('#cfg').classList.add('hide');
+$('#testGem').onclick=async()=>{
+ cfg.gem=$('#kGem').value.trim();cfg.model=$('#kModel').value.trim()||'gemini-flash-latest';keepCfg();cfgStatus();
+ if(!cfg.gem)return;$('#gemSt').textContent='Testando…';
+ try{const r=await gemini('amanhã 9 horas serviço do João');$('#gemSt').innerHTML=r?.itens?.length?'<span class="okt">✓ Funcionando</span>':'Respondeu, mas sem itens';}
+ catch(e){$('#gemSt').textContent='Erro: '+e.message}
+};
+$('#conGcal').onclick=()=>{
+ const v=$('#kCid').value.trim();if(!v){toast('Cole o Client ID primeiro');return}
+ if(v!==cfg.cid){cfg.cid=v;cfg.gcal=0;tc=null;tok=null;keepCfg()}
+ if(!comToken(()=>{cfgStatus();toast('Google Agenda conectado ✓');const p=items.filter(x=>x.tipo==='agenda'&&!x.feito&&!x.gid&&when(x)>new Date());if(p.length)sincronizar(p)}))toast('Carregando o Google… tente de novo em alguns segundos');
+};
+$('#exp').onclick=()=>baixar(`agenda-eletricista-copia-${ymd(new Date())}.json`,JSON.stringify({v:2,items,produtos,compras},null,1),'application/json');
+$('#imp').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());const l=Array.isArray(j)?j:j.items;if(!Array.isArray(l))throw 0;
+  const ids=new Set(items.map(x=>x.id));let n=0;l.forEach(x=>{if(x&&x.id&&!ids.has(x.id)){items.push({...x,materiais:Array.isArray(x.materiais)?x.materiais:[]});n++}});
+  if(Array.isArray(j.produtos)){const pn=new Set(produtos.map(p=>norm(p.nome)));j.produtos.forEach(p=>{if(p&&p.nome&&!pn.has(norm(p.nome))){produtos.push({id:p.id||uid(),nome:String(p.nome),un:p.un||'un',preco:+p.preco||0});n++}})}
+  if(Array.isArray(j.compras)){const ci=new Set(compras.map(c=>c.id));j.compras.forEach(c=>{if(c&&c.id&&!ci.has(c.id)){compras.push(c);n++}})}
+  keep();render();toast(`${n} registros restaurados`)}
+ catch(err){toast('Arquivo de cópia inválido')}
+ e.target.value='';
+};
+
+render();
+setInterval(()=>{proximo();if(tab==='agenda'&&!document.activeElement?.closest('#list'))render()},60000);
+window.addEventListener('load',()=>{if(cfg.cid)setTimeout(initTC,500)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
